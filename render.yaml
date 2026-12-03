@@ -1,0 +1,60 @@
+# Render Blueprint — creates the database, the API and the website in one go (no Docker needed).
+# Render dashboard → New → Blueprint → pick this GitHub repo.
+databases:
+  - name: society-portal-db
+    databaseName: society_portal
+    user: society_portal
+    plan: free
+
+services:
+  # ── Backend API (Express + Postgres) ─────────────────────────────────────────
+  - type: web
+    name: society-portal-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: society-portal-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Loads demo societies/users/permissions on the FIRST boot only. Set to "false" once you have real users.
+      - key: SEED_DEMO
+        value: "true"
+      # Password for every demo account (member@, soc@, faculty@, adosa@, dosa@, admin@ thapar.edu)
+      - key: SEED_PASSWORD
+        sync: false
+      # Optional: a real admin account created on boot (admin can create societies, faculty, GSs)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional: restrict self-registration to one email domain, e.g. thapar.edu
+      - key: ALLOWED_EMAIL_DOMAIN
+        sync: false
+
+  # ── Frontend (TanStack Start, server-rendered with Node) ─────────────────────
+  - type: web
+    name: society-portal-web
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node .output/server/index.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NITRO_PRESET
+        value: node-server
+      # Must be the public URL of the API service above. If Render gave the API a different
+      # address (name already taken), change this value and redeploy the website.
+      - key: VITE_API_URL
+        value: https://society-portal-api.onrender.com
