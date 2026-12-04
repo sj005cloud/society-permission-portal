@@ -36,4 +36,9 @@ export async function migrate() {
   const dir = path.dirname(fileURLToPath(import.meta.url))
   const sql = fs.readFileSync(path.join(dir, 'schema.sql'), 'utf8')
   await pool.query(sql)
+  // Additive, idempotent feature migrations, applied in file-name order.
+  const migrationsDir = path.join(dir, 'migrations')
+  for (const f of fs.readdirSync(migrationsDir).filter((n) => n.endsWith('.sql')).sort()) {
+    await pool.query(fs.readFileSync(path.join(migrationsDir, f), 'utf8'))
+  }
 }

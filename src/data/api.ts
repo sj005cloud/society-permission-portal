@@ -109,8 +109,10 @@ export async function fetchSocietyDetail(societyId: string): Promise<SocietyDeta
     gsProfile: profile,
     leadership: s.leadership,
     coreMembers: s.coreMembers,
+    executiveCommittee: s.executiveCommittee,
     regularMembers: s.regularMembers,
     members: s.members,
+    hasFacultyPresidentAccount: s.hasFacultyPresidentAccount,
     events: upcoming.map((e) => ({
       id: e.id,
       name: e.name,
@@ -169,9 +171,95 @@ export const eventApi = {
   list: (params: object) => apiClient.get<{ data: Array<any> }>('/events', { params }),
 }
 
+export interface ProvisionResult {
+  message: string
+  provisioned: boolean
+  activationUrl?: string
+  expiresAt?: string
+}
+
 export const societyApi = {
   leave: (id: string) => apiClient.delete(`/societies/${id}/leave`),
-  addMember: (id: string, email: string) => apiClient.post(`/societies/${id}/members`, { email, role: 'MEMBER' }),
+  addMember: (id: string, body: { name: string; email: string; role: string; title?: string }) =>
+    apiClient.post<ProvisionResult>(`/societies/${id}/members`, body),
+  addGeneralSecretary: (id: string, body: { name: string; email: string }) =>
+    apiClient.post<ProvisionResult>(`/societies/${id}/general-secretaries`, body),
 }
+
+/** Team info only (faculty viewing a society, or anyone who just needs the people list). */
+export async function fetchSocietyTeam(societyId: string): Promise<SocietyDetail> {
+  const s = await apiClient.get<any>(`/societies/${societyId}`)
+  const empty = { role: '', joinedOn: '', nightIntime: '' }
+  return {
+    societyId,
+    myMembershipRole: s.me?.membershipRole,
+    memberCount: s.memberCount,
+    activeRoomBooking: s.activeRoomBooking,
+    nightIntimeExtension: s.nightIntimeExtension,
+    memberProfile: empty,
+    gsProfile: empty,
+    leadership: s.leadership,
+    coreMembers: s.coreMembers,
+    executiveCommittee: s.executiveCommittee,
+    regularMembers: s.regularMembers,
+    members: s.members,
+    hasFacultyPresidentAccount: s.hasFacultyPresidentAccount,
+    events: [],
+    gsEvents: [],
+    eventStats: { active: 0, pending: 0, past: 0 },
+    permissions: [],
+  }
+}
+
+// ─── uploaded images served by the API (avatars) ───
+export const assetSrc = (url?: string | null) => (url && url.startsWith('/public/') ? `${API}${url}` : url || undefined)
+
+/** fetch() against the API with the signed-in user's bearer token (for pages that use fetch directly). */
+export function apiFetch(path: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers)
+  const token = typeof window !== 'undefined' ? window.sessionStorage.getItem('student_token') : null
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  return fetch(`${API}${path}`, { ...init, headers, credentials: 'include' })
+}
+
+// ─── notifications ───
+export interface NotificationItem {
+  id: string
+  type: string
+  title: string
+  body: string | null
+  permissionId: string | null
+  eventId: string | null
+  societyId: string | null
+  readAt: string | null
+  createdAt: string
+}
+export const notificationApi = {
+  list: () => apiClient.get<{ data: Array<NotificationItem>; unreadCount: number }>('/notifications'),
+}
+
+// ─── account activation ───
+export const activationApi = {
+  check: (token: string) => apiClient.get<{ name: string; email: string; society?: string; role?: string }>(`/auth/activation/${encodeURIComponent(token)}`),
+  activate: (token: string, password: string) => apiClient.post<{ token: string; user: any }>('/auth/activate', { token, password }),
+}
+
+// ─── official permission document (PDF) ───
+export async function openOfficialDocument(permissionId: string, download = false) {
+  const blob = await apiClient.get<Blob>(`/permissions/${permissionId}/official-document`, {
+    responseType: 'blob',
+    params: download ? { download: 'true' } : {},
+  })
+  const href = window.URL.createObjectURL(blob)
+  if (download) {
+    const a = document.createElement('a')
+    a.href = href
+    a.download = `permission-${permissionId}.pdf`
+    a.click()
+  } else window.open(href, '_blank')
+  setTimeout(() => window.URL.revokeObjectURL(href), 60_000)
+}
+export const regenerateOfficialDocument = (permissionId: string) =>
+  apiClient.post(`/permissions/${permissionId}/official-document/regenerate`)
 
 export type { AuthUser }

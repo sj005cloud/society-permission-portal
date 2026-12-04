@@ -190,7 +190,7 @@ function EventDetailPage() {
     try {
       await eventService.deleteDraftEvent(eventId)
       toast.success('Event deleted')
-      navigate({ to: '/' })
+      navigate({ to: '/dashboard', search: { tab: 'overview', society: null } })
     } catch (error: any) {
       toast.error(error.response?.data?.error || 'Failed to delete event')
     } finally {
@@ -212,7 +212,7 @@ function EventDetailPage() {
         <p className="text-destructive">
           Event not found or could not be loaded.
         </p>
-        <Button variant="outline" onClick={() => navigate({ to: '/' })}>
+        <Button variant="outline" onClick={() => navigate({ to: '/dashboard', search: { tab: 'overview', society: null } })}>
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
         </Button>
       </div>
@@ -243,7 +243,7 @@ function EventDetailPage() {
     <div className="container mx-auto px-4 py-8 max-w-4xl">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/' })}>
+        <Button variant="ghost" size="sm" onClick={() => navigate({ to: '/dashboard', search: { tab: 'overview', society: null } })}>
           <ArrowLeft className="w-4 h-4 mr-2" /> Back
         </Button>
       </div>

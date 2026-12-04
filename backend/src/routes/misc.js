@@ -129,6 +129,9 @@ files.post('/', requireAuth(), upload.single('file'), wrap(async (req, res) => {
 files.get('/:id', requireAuth({ allowQueryToken: true }), wrap(async (req, res) => {
   const f = (await query('SELECT * FROM files WHERE id=$1', [req.params.id])).rows[0]
   if (!f) throw notFound('File not found')
+  // Official permission documents have their own, stricter endpoint.
+  const official = await query('SELECT 1 FROM permissions WHERE official_document_file_id=$1 LIMIT 1', [f.id])
+  if (official.rows.length) throw notFound('File not found')
   let ok = req.user.role === 'ADMIN' || f.uploaded_by === req.user.id
   if (!ok) {
     const vis = await visibility(req.user)

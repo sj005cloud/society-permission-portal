@@ -95,10 +95,14 @@ export interface PermissionItem {
   society?: { id: string; name: string; abbreviation?: string }
   eventId: string | null
   updatedAt: string
+  createdAt?: string
+  submittedAt?: string | null
+  event?: { id: string; name: string } | null
+  officialDocument?: { available: boolean; generatedAt: string | null; error: string | null } | null
 }
 
 export interface RoomInfo { id: string; name: string; building: string | null; capacity: number | null; type: string | null }
-export interface MemberInfo { userId: string; name: string; role: string; title?: string | null; gender?: string | null }
+export interface MemberInfo { userId: string; name: string; role: string; title?: string | null; gender?: string | null; hostel?: string | null; pendingActivation?: boolean }
 
 export interface SocietyDetail {
   // added by the backend integration
@@ -113,6 +117,8 @@ export interface SocietyDetail {
   gsProfile: { role: string; joinedOn: string; nightIntime: string }
   leadership: LeaderMember[]
   coreMembers: LeaderMember[]
+  executiveCommittee?: LeaderMember[]
+  hasFacultyPresidentAccount?: boolean
   regularMembers: LeaderMember[]
   events: EventInfo[]
   gsEvents: GSEventInfo[]

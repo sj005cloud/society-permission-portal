@@ -5,12 +5,15 @@ import { SiteHeader } from '@/components/my/site-header'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
 
+const STANDALONE_PATHS = ['/', '/login', '/signup', '/signin', '/activate', '/dashboard']
+
 export default function LayoutShell({ children }: { children: ReactNode }) {
   const location = useLocation()
   const pathname = location.pathname
-  const isAuthPage = pathname === '/login' || pathname === '/signup' || pathname === '/'
+  // Auth screens and the dashboard render their own full-page chrome.
+  const isStandalonePage = STANDALONE_PATHS.includes(pathname)
 
-  if (isAuthPage) {
+  if (isStandalonePage) {
     return (
       <>
         {children}

@@ -3,6 +3,8 @@ import { isFacultyPresidentOf, isGeneralSecretary, memberships } from './auth.js
 import { badRequest, conflict, forbidden, notFound, HttpError } from './util.js'
 import { EDITABLE, HOLDS_ROOM, PERMISSION_TYPES, evaluateTransition, needsComment } from './workflow.js'
 import { buildTimeline, objectionOut, permissionOut, bookingOut, stepOut } from './serializers.js'
+import { notifyTransition } from './notify.js'
+import { canAccessOfficialDocument } from './officialDocument.js'
 
 export const PERM_SELECT = `
   SELECT p.*, s.name AS society_name, s.abbreviation AS society_abbr, e.name AS event_name, u.name AS creator_name,
@@ -100,6 +102,8 @@ export async function permissionDetail(id, user, client = { query }) {
     objections: objs.rows.map(objectionOut),
     roomBooking: booking.rows[0] ? bookingOut(booking.rows[0]) : null,
     timeline: buildTimeline(r, steps.rows, r.creator_name),
+    // the official PDF is only for the society's GS / Faculty President, ADOSA and DOSA
+    ...(r.status === 'CONFIRMED' && !(await canAccessOfficialDocument(user, r, client)) ? { officialDocument: null } : {}),
   })
 }
 
@@ -129,6 +133,18 @@ async function upsertBooking(client, perm, roomId) {
   )
 }
 
+/**
+ * Night in-time extensions: record each listed member's saved gender and hostel alongside
+ * their id, so approvers and the official document see them without re-entry.
+ */
+export async function withMemberSnapshot(client, type, details) {
+  if (type !== 'LATE' || !details) return details
+  const ids = [...(details.maleMemberIds || []), ...(details.femaleMemberIds || []), ...(details.memberIds || [])]
+  if (!ids.length) return { ...details, memberSnapshot: [] }
+  const { rows } = await client.query('SELECT id, name, gender, hostel FROM users WHERE id = ANY($1::uuid[])', [ids])
+  return { ...details, memberSnapshot: rows.map((u) => ({ userId: u.id, name: u.name, gender: u.gender, hostel: u.hostel })) }
+}
+
 // ── create / update ──────────────────────────────────────────────────────────
 export async function createPermission(client, user, input) {
   if (!PERMISSION_TYPES[input.type]) throw badRequest(`Unknown permission type. Allowed: ${Object.keys(PERMISSION_TYPES).join(', ')}`)
@@ -143,7 +159,7 @@ export async function createPermission(client, user, input) {
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$13,$14) RETURNING *`,
     [societyId, input.eventId || null, input.type, input.title || null, input.venue || null, input.dateFrom, input.dateTo,
      input.timeFrom || null, input.timeTo || null, input.documentFileId || null, input.documentUrl || null,
-     JSON.stringify(input.details || {}), user.id, input.replacesPermissionId || null],
+     JSON.stringify((await withMemberSnapshot(client, input.type, input.details)) || {}), user.id, input.replacesPermissionId || null],
   )
   const perm = rows[0]
   if (input.roomId) {
@@ -165,7 +181,7 @@ export async function updatePermission(client, user, id, input) {
     date_from: pick('dateFrom', 'date_from'), date_to: pick('dateTo', 'date_to'),
     time_from: pick('timeFrom', 'time_from'), time_to: pick('timeTo', 'time_to'),
     document_file_id: pick('documentFileId', 'document_file_id'), document_url: pick('documentUrl', 'document_url'),
-    details: input.details !== undefined ? { ...cur.details, ...input.details } : cur.details,
+    details: input.details !== undefined ? await withMemberSnapshot(client, cur.type, { ...cur.details, ...input.details }) : cur.details,
   }
   if (next.date_to < next.date_from) throw badRequest('dateTo must not be before dateFrom')
   const { rows } = await client.query(
@@ -230,6 +246,7 @@ export async function transition(client, user, id, toStatus, comment) {
   if (perm.type === 'EVENT' && perm.event_id) {
     await client.query(`UPDATE events SET status=$2, updated_at=now() WHERE id=$1`, [perm.event_id, toStatus])
   }
+  await notifyTransition(client, { perm, toStatus, kind: verdict.kind, actorId: user.id, comment: text })
   return { step, kind: verdict.kind }
 }
 

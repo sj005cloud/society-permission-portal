@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import type { ApiRole, PermissionItem, Tab } from '../../data/types'
-import { errMsg, fmtDate, permissionApi } from '../../data/api'
+import { errMsg, eventApi, fmtDate, permissionApi } from '../../data/api'
 import { PermissionDetailView, statusLabel } from './permission-detail'
 import { ArrowRightCircleIcon } from '../icons'
 
@@ -16,27 +16,72 @@ const LEVEL: Record<string, { label: string; waitingOn: string; approveTo: strin
  * Faculty point of view — one screen for all three approval levels (Faculty President → ADOSA → DOSA).
  * Built from the same building blocks as the student / GS screens.
  */
-export function FacultyDashboard({ tab, societyId, role }: { tab: Tab; societyId: string | null; role: ApiRole }) {
+export function FacultyDashboard({
+  tab,
+  societyId,
+  role,
+  openPermissionId,
+  onOpenPermission,
+}: {
+  tab: Tab
+  societyId: string | null
+  role: ApiRole
+  openPermissionId?: string | null
+  onOpenPermission?: (id: string | null) => void
+}) {
   const [items, setItems] = useState<Array<PermissionItem>>([])
   const [loading, setLoading] = useState(true)
-  const [viewId, setViewId] = useState<string | null>(null)
+  const [localViewId, setLocalViewId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [eventFilter, setEventFilter] = useState('')
+  const [sort, setSort] = useState<'requested_desc' | 'requested_asc'>('requested_desc')
+  const [events, setEvents] = useState<Array<{ id: string; name: string }>>([])
+
+  // the open permission lives in the URL when the dashboard provides it (deep links from notifications)
+  const viewId = onOpenPermission ? openPermissionId ?? null : localViewId
+  const setViewId = onOpenPermission ?? setLocalViewId
 
   const level = LEVEL[role]
   const queueOnly = tab !== 'all'
+  const refresh = () => setReloadKey((k) => k + 1)
+
+  // event filter options for the selected society (or all visible societies)
+  useEffect(() => {
+    setEventFilter('')
+    eventApi
+      .list({ limit: 100, ...(societyId ? { societyId } : {}) })
+      .then((r) => setEvents(r.data.map((e) => ({ id: e.id, name: e.name }))))
+      .catch(() => setEvents([]))
+  }, [societyId])
 
   useEffect(() => {
     let cancelled = false
     setLoading(true)
     permissionApi
-      .list({ limit: 100, ...(queueOnly ? { queue: 'true' } : {}), ...(societyId ? { societyId } : {}) })
+      .list({
+        limit: 100,
+        sort,
+        ...(queueOnly ? { queue: 'true' } : {}),
+        ...(societyId ? { societyId } : {}),
+        ...(eventFilter ? { eventId: eventFilter } : {}),
+      })
       .then((r) => !cancelled && setItems(r.data))
       .catch((e) => !cancelled && toast.error(errMsg(e, 'Could not load permissions')))
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
     }
-  }, [queueOnly, societyId, reloadKey])
+  }, [queueOnly, societyId, eventFilter, sort, reloadKey])
+
+  // keep lists current without a browser refresh: poll, and refetch when the window regains focus
+  useEffect(() => {
+    const id = window.setInterval(refresh, 20_000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
 
   if (viewId) {
     return (
@@ -44,20 +89,51 @@ export function FacultyDashboard({ tab, societyId, role }: { tab: Tab; societyId
         id={viewId}
         onBack={() => {
           setViewId(null)
-          setReloadKey((k) => k + 1)
+          refresh()
         }}
-        renderActions={(p, reload) => <DecisionPanel permission={p} role={role} onDone={reload} />}
+        renderActions={(p, reload) => (
+          <DecisionPanel
+            permission={p}
+            role={role}
+            onDone={() => {
+              reload()
+              refresh()
+            }}
+          />
+        )}
       />
     )
   }
+
+  const filters = (
+    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+      <label className="sd-form-label" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        Event
+        <select className="sd-form-input" style={{ width: 'auto', minWidth: 180 }} value={eventFilter} onChange={(e) => setEventFilter(e.target.value)}>
+          <option value="">All events</option>
+          {events.map((ev) => (
+            <option key={ev.id} value={ev.id}>{ev.name}</option>
+          ))}
+        </select>
+      </label>
+      <label className="sd-form-label" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        Request date
+        <select className="sd-form-input" style={{ width: 'auto' }} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="requested_desc">Most recent first</option>
+          <option value="requested_asc">Oldest first</option>
+        </select>
+      </label>
+    </div>
+  )
 
   const pill = (p: PermissionItem) => (
     <div className="sd-permission-pill" key={p.id} onClick={() => setViewId(p.id)}>
       <span className="sd-permission-pill-title">
         {p.title}
         <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: '#777' }}>
-          {p.society?.name} · {p.typeLabel} · {fmtDate(p.dateFrom)}
+          {p.society?.name} · {p.typeLabel}{p.event ? ` · ${p.event.name}` : ''} · {fmtDate(p.dateFrom)}
           {p.dateTo !== p.dateFrom ? ` → ${fmtDate(p.dateTo)}` : ''}
+          {(p.submittedAt || p.createdAt) ? ` · requested ${fmtDate((p.submittedAt || p.createdAt)!.slice(0, 10))}` : ''}
         </span>
         {!queueOnly && (
           <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: p.status === 'REVISION_REQUIRED' || p.status === 'REJECTED' ? '#d97706' : '#777' }}>
@@ -76,6 +152,7 @@ export function FacultyDashboard({ tab, societyId, role }: { tab: Tab; societyId
 
   return (
     <div className="sd-tab-content">
+      {filters}
       {queueOnly ? (
         <>
           <div className="sd-permissions-header">

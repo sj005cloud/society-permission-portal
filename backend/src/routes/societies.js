@@ -1,7 +1,8 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { query, tx } from '../db.js'
-import { isGeneralSecretary, requireAuth } from '../auth.js'
+import { isFacultyPresidentOf, isGeneralSecretary, requireAuth } from '../auth.js'
+import { officialEmail, personName, provisionMembership } from '../accounts.js'
 import { badRequest, conflict, forbidden, notFound, parse, wrap } from '../util.js'
 
 const r = Router()
@@ -45,7 +46,7 @@ r.get('/:id', wrap(async (req, res) => {
   if (!s || !(await canSee(req.user, id))) throw notFound('Society not found')
 
   const people = (await query(
-    `SELECT m.role, m.title, m.joined_at, u.id AS user_id, u.name, u.gender FROM memberships m JOIN users u ON u.id=m.user_id
+    `SELECT m.role, m.title, m.joined_at, u.id AS user_id, u.name, u.gender, u.hostel, u.pending_activation FROM memberships m JOIN users u ON u.id=m.user_id
      WHERE m.society_id=$1 ORDER BY u.name`, [id])).rows
   const mine = people.find((p) => p.user_id === req.user.id) || null
 
@@ -60,6 +61,8 @@ r.get('/:id', wrap(async (req, res) => {
   const roleName = { GENERAL_SECRETARY: 'General Secretary', FACULTY_VICE_PRESIDENT: 'Faculty Vice President', CORE: 'Core', EXECUTIVE: 'Executive', MEMBER: 'Member' }
   const leadership = []
   if (s.fp_name) leadership.push({ role: 'Faculty President', name: s.fp_name })
+  // No Faculty President account linked yet: show the name(s) from the official society list.
+  else for (const fp of s.official_faculty_presidents || []) leadership.push({ role: fp.title || 'Faculty President', name: fp.name })
   people.filter((p) => p.role === 'FACULTY_VICE_PRESIDENT').forEach((p) => leadership.push({ role: 'Faculty Vice President', name: p.name }))
   people.filter((p) => p.role === 'GENERAL_SECRETARY').forEach((p) => leadership.push({ role: 'General Secretary', name: p.name }))
   people.filter((p) => p.role === 'HEAD').forEach((p) => leadership.push({ role: p.title || 'Head', name: p.name }))
@@ -80,9 +83,13 @@ r.get('/:id', wrap(async (req, res) => {
     executiveCommittee: people.filter((p) => p.role === 'EXECUTIVE').map((p) => ({ role: p.title || 'Executive', name: p.name })),
     regularMembers: people.filter((p) => p.role === 'MEMBER').map((p) => ({ role: p.title || 'Member', name: p.name })),
     // gender is only exposed to the society's own General Secretary (used for night-intime lists)
+    category: s.category,
+    domain: s.domain,
+    hasFacultyPresidentAccount: !!s.faculty_president_id,
+    // gender/hostel are only exposed to the society's own General Secretary (used for night-intime lists)
     members: people.map((p) => ({
-      userId: p.user_id, name: p.name, role: p.role, title: p.title, joinedAt: p.joined_at,
-      ...(mine?.role === 'GENERAL_SECRETARY' || req.user.role === 'ADMIN' ? { gender: p.gender } : {}),
+      userId: p.user_id, name: p.name, role: p.role, title: p.title, joinedAt: p.joined_at, pendingActivation: p.pending_activation,
+      ...(mine?.role === 'GENERAL_SECRETARY' || req.user.role === 'ADMIN' ? { gender: p.gender, hostel: p.hostel } : {}),
     })),
   })
 }))
@@ -104,23 +111,36 @@ r.delete('/:id/leave', wrap(async (req, res) => {
   res.status(204).end()
 }))
 
-// General Secretary manages their own team (cannot create other GSs)
+// General Secretary manages their own team (cannot create other GSs).
+// With a `name`, an email that has no account yet is provisioned as a locked account that the
+// person activates through a single-use link. Only official @thapar.edu addresses are accepted.
 const addSchema = z.object({
-  email: z.string().email(),
+  email: officialEmail,
+  name: personName.optional(),
   role: z.enum(['MEMBER', 'CORE', 'EXECUTIVE', 'HEAD', 'FACULTY_VICE_PRESIDENT']).default('MEMBER'),
-  title: z.string().optional(),
+  title: z.string().trim().max(60).optional(),
 })
 r.post('/:id/members', wrap(async (req, res) => {
   const b = parse(addSchema, req.body)
   if (req.user.role !== 'ADMIN' && !(await isGeneralSecretary(req.user.id, req.params.id))) throw forbidden('Only the General Secretary can add members')
-  const u = (await query('SELECT id FROM users WHERE lower(email)=lower($1) AND is_active', [b.email])).rows[0]
-  if (!u) throw notFound('No active user with that email')
-  await query(
-    `INSERT INTO memberships (society_id,user_id,role,title) VALUES ($1,$2,$3,$4)
-     ON CONFLICT (society_id,user_id) DO UPDATE SET role=EXCLUDED.role, title=EXCLUDED.title
-     WHERE memberships.role <> 'GENERAL_SECRETARY'`,
-    [req.params.id, u.id, b.role, b.title || null])
-  res.status(201).json({ message: 'Member saved' })
+  const exists = (await query('SELECT 1 FROM users WHERE lower(email)=lower($1)', [b.email])).rows.length > 0
+  if (!exists && !b.name) throw notFound('No active user with that email')
+  const out = await tx((c) => provisionMembership(c, {
+    societyId: req.params.id, name: b.name, email: b.email, role: b.role, title: b.title, invitedBy: req.user.id,
+  }))
+  res.status(201).json({ message: out.provisioned ? 'Member added. Share the activation link with them.' : 'Member saved', ...out })
+}))
+
+// Faculty President adds a General Secretary to their own society (and nothing else).
+r.post('/:id/general-secretaries', wrap(async (req, res) => {
+  const b = parse(z.object({ email: officialEmail, name: personName }), req.body)
+  if (req.user.role !== 'FACULTY_PRESIDENT' || !(await isFacultyPresidentOf(req.user.id, req.params.id))) {
+    throw forbidden('Only the Faculty President of this society can add its General Secretary')
+  }
+  const out = await tx((c) => provisionMembership(c, {
+    societyId: req.params.id, name: b.name, email: b.email, role: 'GENERAL_SECRETARY', invitedBy: req.user.id,
+  }))
+  res.status(201).json({ message: out.provisioned ? 'General Secretary added. Share the activation link with them.' : 'General Secretary saved', ...out })
 }))
 
 r.delete('/:id/members/:userId', wrap(async (req, res) => {

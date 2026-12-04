@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { config } from './config.js'
 import { pool, query } from './db.js'
+import { OFFICIAL_SOCIETIES } from './data/officialSocieties.js'
 
 const ROOMS = [
   ['B Block', 'B-101', 60, 'Classroom'], ['B Block', 'B-Seminar Hall', 120, 'Seminar Hall'],
@@ -12,7 +13,7 @@ const ROOMS = [
   ['COS', 'COS Studio', 40, 'Studio'], ['COS', 'COS Hall', 100, 'Hall'],
 ]
 
-export async function seed() {
+async function seedBase() {
   // 1) Room catalogue (always, only fills an empty table)
   const { rows: rc } = await query('SELECT count(*)::int n FROM rooms')
   if (rc[0].n === 0) {
@@ -110,6 +111,35 @@ export async function seed() {
   await walk(p6, null, [['SUBMITTED', gs], ['FACULTY_APPROVED', fp], ['BUDGET_APPROVED', adosa], ['CONFIRMED', dosa]])
   void admin
   console.log('Demo data ready. Logins use SEED_PASSWORD (default User@123): member@thapar.edu, soc@thapar.edu, faculty@thapar.edu, adosa@thapar.edu, dosa@thapar.edu, admin@thapar.edu')
+}
+
+/**
+ * Make every society from the official list exist (always runs; idempotent).
+ * An existing society with the same name or the same abbreviation (e.g. the existing "CCS")
+ * is treated as that society: it keeps its name and data; only the new, empty
+ * category/domain/official faculty president columns are filled in.
+ */
+export async function syncOfficialSocieties() {
+  for (const o of OFFICIAL_SOCIETIES) {
+    const fps = JSON.stringify(o.facultyPresidents)
+    const hit = (await query(
+      `SELECT id FROM societies WHERE lower(name)=lower($1) OR ($2::text IS NOT NULL AND lower(abbreviation)=lower($2)) ORDER BY (lower(name)=lower($1)) DESC LIMIT 1`,
+      [o.name, o.abbreviation])).rows[0]
+    if (hit) {
+      await query(
+        `UPDATE societies SET category=COALESCE(category,$2), domain=COALESCE(domain,$3), official_faculty_presidents=COALESCE(official_faculty_presidents,$4::jsonb) WHERE id=$1`,
+        [hit.id, o.category, o.domain, fps])
+    } else {
+      await query(
+        `INSERT INTO societies (name, abbreviation, category, domain, official_faculty_presidents) VALUES ($1,$2,$3,$4,$5::jsonb) ON CONFLICT (name) DO NOTHING`,
+        [o.name, o.abbreviation, o.category, o.domain, fps])
+    }
+  }
+}
+
+export async function seed() {
+  await seedBase()
+  await syncOfficialSocieties()
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

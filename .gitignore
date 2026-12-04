@@ -13,5 +13,3 @@ count.txt
 todos.json
 /.idea
 /.vercel
-backend/node_modules
-backend/.env

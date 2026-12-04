@@ -4,7 +4,7 @@ import { tanstackConfig } from '@tanstack/eslint-config'
 
 export default [
   {
-    ignores: ['.output/**', '.vercel/**', 'dist/**', 'node_modules/**', 'public/**'],
+    ignores: ['.output/**', '.vercel/**', 'dist/**', 'node_modules/**', 'public/**', 'backend/**'],
   },
   ...tanstackConfig,
   {

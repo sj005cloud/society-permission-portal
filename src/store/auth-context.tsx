@@ -9,6 +9,9 @@ import { useNavigate } from '@tanstack/react-router'
 import FullPageLoader from '@/components/FullPageLoader'
 import { apiClient } from '@/services'
 
+// Routes reachable without an authenticated user.
+const PUBLIC_PATHS = ['/', '/login', '/signup', '/signin', '/activate']
+
 export type UserRole = 'ADMIN' | 'EBOARD_MEMBER' | 'ADOAA' | 'DOAA'
 
 export interface AuthUser {
@@ -75,8 +78,9 @@ export const AuthContextProvider = (props: AuthContextProviderProps) => {
       const hasLocalAuth =
         typeof window !== 'undefined' &&
         sessionStorage.getItem('student_auth')
-      if (currentPath !== '/login' && currentPath !== '/signup' && !hasLocalAuth) {
-        navigate({ to: '/login' })
+      const isPublicPath = PUBLIC_PATHS.includes(currentPath)
+      if (!isPublicPath && !hasLocalAuth) {
+        navigate({ to: '/signin' })
       }
     }
   }, [isLoading, user, navigate])
@@ -96,7 +100,7 @@ export const AuthContextProvider = (props: AuthContextProviderProps) => {
       console.error('Logout error:', error)
     }
     setUser(null)
-    navigate({ to: '/login' })
+    navigate({ to: '/signin' })
   }
 
   const refreshUser = async () => {

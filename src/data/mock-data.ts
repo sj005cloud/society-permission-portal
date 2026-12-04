@@ -210,4 +210,5 @@ export const GS_TABS: { id: Tab; label: string }[] = [
 export const FACULTY_TABS: { id: Tab; label: string }[] = [
   { id: 'pending', label: 'Pending Approvals' },
   { id: 'all', label: 'All Permissions' },
+  { id: 'team-info', label: 'Team Info' },
 ]

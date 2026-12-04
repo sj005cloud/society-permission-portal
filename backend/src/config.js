@@ -28,6 +28,8 @@ export const config = {
   adminEmail: (process.env.ADMIN_EMAIL || '').toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || '',
   maxUploadBytes: 10 * 1024 * 1024,
+  // Public URL of the website; used to build account activation links.
+  appUrl: (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, ''),
 }
 
 if (!config.jwtSecret) {

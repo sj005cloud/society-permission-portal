@@ -361,7 +361,7 @@ function CreateEventPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => navigate({ to: '/' })}
+                  onClick={() => navigate({ to: '/dashboard', search: { tab: 'overview', society: null } })}
                   className="flex-1"
                 >
                   Cancel

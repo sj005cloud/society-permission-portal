@@ -22,7 +22,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const items = [
       {
         title: 'Dashboard',
-        url: '/',
+        url: '/dashboard',
         icon: IconDashboard,
       },
     ]
@@ -47,7 +47,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
-              <a href="/">
+              <a href="/dashboard">
                 <img
                   src="/tietlogo.png"
                   alt="TI"

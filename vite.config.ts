@@ -16,8 +16,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     nitro({
-      // Vercel stays the default; Render sets NITRO_PRESET=node-server
-      preset: process.env.NITRO_PRESET || 'vercel',
+      preset: 'vercel',
     }),
     viteReact(),
   ],

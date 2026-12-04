@@ -1,13 +1,13 @@
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import type { ClassValue } from 'clsx'
+import { URL as API_BASE } from '@/config'
 
 export function cn(...inputs: Array<ClassValue>) {
   return twMerge(clsx(inputs))
 }
 
 // Backend URL for file downloads (same base as the API client)
-import { URL as API_BASE } from '@/config'
 const BACKEND_URL = API_BASE.replace(/\/$/, '')
 
 /**

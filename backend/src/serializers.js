@@ -108,6 +108,10 @@ export function permissionOut(r, extra = {}) {
     submittedAt: r.submitted_at,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
+    // Only availability is exposed here; the file itself is served by GET /permissions/:id/official-document.
+    officialDocument: r.status === 'CONFIRMED'
+      ? { available: !!r.official_document_file_id, generatedAt: r.official_document_generated_at || null, error: r.official_document_error || null }
+      : null,
     ...extra,
   }
 }

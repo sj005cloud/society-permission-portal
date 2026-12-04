@@ -27,14 +27,16 @@ axiosInstance.interceptors.response.use(
   (error: AxiosError) => {
     // Handle 401 Unauthorized - redirect to login
     if (error.response?.status === 401) {
-      // Only redirect if not already on login page
+      // Only redirect if not already on a public auth page
       if (
         typeof window !== 'undefined' &&
-        !window.location.pathname.includes('/login')
+        !['/', '/login', '/signup', '/signin', '/activate'].includes(
+          window.location.pathname,
+        )
       ) {
         window.sessionStorage.removeItem('student_auth')
         window.sessionStorage.removeItem('student_token')
-        window.location.href = '/login'
+        window.location.href = '/signin'
       }
     }
     return Promise.reject(error)
