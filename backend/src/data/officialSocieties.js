@@ -1,6 +1,7 @@
 // Official list of Thapar student organisations.
 // Generated from thapar_student_societies-v2.sql (source: https://studentsocieties.thapar.edu/).
 // This file is the authoritative source for society names; do not edit names by hand.
+// `logoUrl` is that file's logo_url (http:// upgraded to https:// so it also loads on HTTPS pages).
 // `abbreviation` is the text in the last pair of brackets of the official name (null if none).
 export const OFFICIAL_SOCIETIES = [
   {
@@ -13,7 +14,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "CCS"
+    "abbreviation": "CCS",
+    "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAUnY7opxCE0em9YbuWSb3kWo0i55fEarOcA&s"
   },
   {
     "name": "Chemist's Association for Research and Education Society (CARE)",
@@ -25,7 +27,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "CARE"
+    "abbreviation": "CARE",
+    "logoUrl": "https://thapar.edu/upload/images/CARE.jpg"
   },
   {
     "name": "ENACTUS",
@@ -37,7 +40,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/ENACTUS.jpeg"
   },
   {
     "name": "Thapar Venture Club (TVC)",
@@ -49,7 +53,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TVC"
+    "abbreviation": "TVC",
+    "logoUrl": "https://thapar.edu/upload/images/EDC.png"
   },
   {
     "name": "Fine Arts and Photography Society (FAPS)",
@@ -61,7 +66,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "FAPS"
+    "abbreviation": "FAPS",
+    "logoUrl": "https://thapar.edu/upload/images/FAPS.jpg"
   },
   {
     "name": "Frosh",
@@ -81,7 +87,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Frosh.jpg"
   },
   {
     "name": "GENE",
@@ -93,7 +100,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/genesoc.png"
   },
   {
     "name": "GirlUpTIET Society",
@@ -105,7 +113,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/GIRLUPTIET.png"
   },
   {
     "name": "LEAD Society",
@@ -117,7 +126,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/LEAD.png"
   },
   {
     "name": "Literary Society",
@@ -129,7 +139,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/LitSoc.png"
   },
   {
     "name": "Materials and Physics Society (MAPS)",
@@ -141,7 +152,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "MAPS"
+    "abbreviation": "MAPS",
+    "logoUrl": "https://thapar.edu/upload/images/MAPS.jpg"
   },
   {
     "name": "Mechatronics and Robotics Society (MARS)",
@@ -153,7 +165,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "MARS"
+    "abbreviation": "MARS",
+    "logoUrl": "https://thapar.edu/upload/images/Mechatronics%20&%20Robotics1.png"
   },
   {
     "name": "Music and Dramatic Society (MUDRA)",
@@ -165,7 +178,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "MUDRA"
+    "abbreviation": "MUDRA",
+    "logoUrl": "https://thapar.edu/upload/images/MUDRA.png"
   },
   {
     "name": "Paryavaran Welfare Society (PWS)",
@@ -177,7 +191,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "PWS"
+    "abbreviation": "PWS",
+    "logoUrl": "https://thapar.edu/upload/images/PWS.png"
   },
   {
     "name": "Pratigya Society",
@@ -189,7 +204,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Pratigya.png"
   },
   {
     "name": "Society for Community Engineering (SCE)",
@@ -201,7 +217,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "SCE"
+    "abbreviation": "SCE",
+    "logoUrl": "https://media.licdn.com/dms/image/v2/D5622AQG-jSoCaxQdLA/feedshare-shrink_800/B56ZSoxt69HwAk-/0/1737998394884?e=2147483647&v=beta&t=Vgn8GGaKomap3OdZPnWe4O9dDc4tJCWWyS8xTTmhJRQ"
   },
   {
     "name": "Society for Promotion of Indian Classical Music & Culture Amongst Youth (SPIC MACAY)",
@@ -213,7 +230,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "SPIC MACAY"
+    "abbreviation": "SPIC MACAY",
+    "logoUrl": "https://thapar.edu/upload/images/Spic%20Macay.png"
   },
   {
     "name": "Society of Automotive Engineers Collegiate Club of TIET",
@@ -225,7 +243,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/SAELogo.png"
   },
   {
     "name": "Society of Intelligent Systems (SIS)",
@@ -237,7 +256,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "SIS"
+    "abbreviation": "SIS",
+    "logoUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCQgNyA4-aiGmFEVLaSvq5ggCGr1OM7hvnNKH9-18I7w&s"
   },
   {
     "name": "Spiritual Scientists' Alliance (SSA)",
@@ -249,7 +269,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "SSA"
+    "abbreviation": "SSA",
+    "logoUrl": "https://thapar.edu/upload/images/SSA.jpg"
   },
   {
     "name": "Thapar Amateur Astronomers Society (TAAS)",
@@ -261,7 +282,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TAAS"
+    "abbreviation": "TAAS",
+    "logoUrl": "https://thapar.edu/upload/images/TAAS.png"
   },
   {
     "name": "Thapar Mathematical Society",
@@ -273,7 +295,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/TMS.png"
   },
   {
     "name": "Thapar Model United Nations (TUMUN)",
@@ -285,7 +308,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TUMUN"
+    "abbreviation": "TUMUN",
+    "logoUrl": "https://thapar.edu/upload/images/TUMUN.png"
   },
   {
     "name": "Thapar Society of Civil Engineers (TSCE)",
@@ -297,7 +321,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TSCE"
+    "abbreviation": "TSCE",
+    "logoUrl": "https://thapar.edu/upload/images/TSCE.png"
   },
   {
     "name": "Adventure Club",
@@ -309,7 +334,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Adventure%20Club.jpg"
   },
   {
     "name": "Dance Club 'NOX'",
@@ -321,7 +347,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/NOX.jpg"
   },
   {
     "name": "Developer Student Club",
@@ -333,7 +360,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/DSC.png"
   },
   {
     "name": "Echoes Club",
@@ -345,7 +373,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Echoes.png"
   },
   {
     "name": "Economics Club (ECON CLUB)",
@@ -357,7 +386,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "ECON CLUB"
+    "abbreviation": "ECON CLUB",
+    "logoUrl": "https://econ-tiet.vercel.app/assets/images/econlogoblue.png"
   },
   {
     "name": "Ek Bharat Shreshtha Bharat Club",
@@ -369,7 +399,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/EBSB.png"
   },
   {
     "name": "Electoral Club",
@@ -381,7 +412,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/electoral_club.png"
   },
   {
     "name": "Gender Champions Club",
@@ -397,7 +429,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President / Nodal Officer"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/GCC.png"
   },
   {
     "name": "TIET Fitness Club",
@@ -409,7 +442,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/TFC.png"
   },
   {
     "name": "TU Toastmasters Club",
@@ -421,7 +455,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Toastmasters.png"
   },
   {
     "name": "Thapar Electoral Club",
@@ -433,7 +468,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://electoralclub.vercel.app/logo-192.png"
   },
   {
     "name": "Thapar Movie Club (TMC)",
@@ -445,7 +481,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TMC"
+    "abbreviation": "TMC",
+    "logoUrl": "https://thapar.edu/upload/images/TMC.jpg"
   },
   {
     "name": "Thapar Standards Club",
@@ -457,7 +494,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/BIS.png"
   },
   {
     "name": "ACM Computing Chapter",
@@ -469,7 +507,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://india.acm.org/images/acm_rgb_grad_pos_diamond.png"
   },
   {
     "name": "AICHE Student Chapter",
@@ -481,7 +520,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/AICHE.png"
   },
   {
     "name": "Indian Institute Of Chemical Engineers (IICHE)",
@@ -493,7 +533,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "IICHE"
+    "abbreviation": "IICHE",
+    "logoUrl": "https://thapar.edu/upload/images/IICHE.png"
   },
   {
     "name": "Indian Society of Technical Education (ISTE)",
@@ -505,7 +546,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "ISTE"
+    "abbreviation": "ISTE",
+    "logoUrl": "https://thapar.edu/upload/images/ISTE.png"
   },
   {
     "name": "Institution of Electronics And Telecommunication Engineers (IETE)",
@@ -517,7 +559,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "IETE"
+    "abbreviation": "IETE",
+    "logoUrl": "https://thapar.edu/upload/images/IETE.jpg"
   },
   {
     "name": "Institution of Engineers(India) - Student Chapter (IEI)",
@@ -529,7 +572,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "IEI"
+    "abbreviation": "IEI",
+    "logoUrl": "https://thapar.edu/upload/images/IEI.png"
   },
   {
     "name": "International Association of Students in Economics and Commercial Sciences (AIESEC) - Patiala Chapter",
@@ -541,7 +585,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "AIESEC"
+    "abbreviation": "AIESEC",
+    "logoUrl": "https://thapar.edu/upload/images/AIESEC.png"
   },
   {
     "name": "Microsoft Learn Student Chapter",
@@ -553,7 +598,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/MSC.png"
   },
   {
     "name": "OWASP Student Chapter",
@@ -565,7 +611,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/OWASP.png"
   },
   {
     "name": "ROTARACT CLUB - TIET",
@@ -577,7 +624,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/files/rot.jpg"
   },
   {
     "name": "TEDx TIET",
@@ -589,7 +637,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/Tedx.png"
   },
   {
     "name": "Youth United - Thapar Chapter",
@@ -601,7 +650,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": null
+    "abbreviation": null,
+    "logoUrl": "https://thapar.edu/upload/images/YU.png"
   },
   {
     "name": "Student Alumni Interaction Cell (SAIC)",
@@ -613,7 +663,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "SAIC"
+    "abbreviation": "SAIC",
+    "logoUrl": "https://thapar.edu/upload/images/SAIC.png"
   },
   {
     "name": "Thapar Institute Counselling Cell (TICC)",
@@ -625,7 +676,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "TICC"
+    "abbreviation": "TICC",
+    "logoUrl": "https://ticc.thapar.edu/assets/image.png"
   },
   {
     "name": "National Cadet Corps (NCC)",
@@ -637,7 +689,8 @@ export const OFFICIAL_SOCIETIES = [
         "title": "CTO, NCC"
       }
     ],
-    "abbreviation": "NCC"
+    "abbreviation": "NCC",
+    "logoUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_National_Cadet_Corps_%28India%29.png/960px-Emblem_of_National_Cadet_Corps_%28India%29.png"
   },
   {
     "name": "National Service Scheme (NSS)",
@@ -649,6 +702,7 @@ export const OFFICIAL_SOCIETIES = [
         "title": "Faculty President"
       }
     ],
-    "abbreviation": "NSS"
+    "abbreviation": "NSS",
+    "logoUrl": "https://thapar.edu/upload/images/NSS.png"
   }
 ]

@@ -20,6 +20,8 @@ export interface SocietyInfo {
   name: string
   abbreviation: string
   iconColor: string
+  // official logo (https URL stored with the society); undefined when none is on record
+  logoUrl?: string
 }
 
 export interface LeaderMember {

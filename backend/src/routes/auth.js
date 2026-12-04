@@ -30,6 +30,8 @@ export async function userPayload(u) {
     avatar: u.avatar || '/anon.jpeg',
     gender: u.gender || null,
     hostel: u.hostel || null,
+    // Roll numbers belong to student accounts only; never exposed for faculty / admin accounts.
+    rollNumber: u.role === 'STUDENT' ? u.roll_number || null : null,
     isActive: u.is_active,
     profileComplete: u.profile_complete,
     societyId: primary?.society_id || null,
@@ -112,6 +114,8 @@ const profileSchema = z.object({
   graduationYear: z.coerce.number().int().optional(),
   gender: z.enum(['male', 'female', 'other']).optional(),
   avatar: z.string().optional(),
+  // Students only. An empty string clears the saved value.
+  rollNumber: z.string().trim().max(20, 'Roll number is too long').regex(/^[A-Za-z0-9/-]*$/, 'Roll number can only contain letters, digits, "-" and "/"').optional(),
 })
 
 async function updateProfile(req, res) {
@@ -130,13 +134,20 @@ async function updateProfile(req, res) {
     const dup = await query('SELECT 1 FROM users WHERE lower(email)=lower($1) AND id<>$2', [b.email, req.user.id])
     if (dup.rows.length) throw conflict('Email already in use', 'EMAIL_TAKEN')
   }
+  // Roll number is a student-only field: ignored for faculty / ADOSA / DOSA / admin accounts.
+  const setRoll = b.rollNumber !== undefined && req.user.role === 'STUDENT'
+  if (setRoll && b.rollNumber) {
+    const dup = await query('SELECT 1 FROM users WHERE lower(roll_number)=lower($1) AND id<>$2', [b.rollNumber, req.user.id])
+    if (dup.rows.length) throw conflict('This roll number is already linked to another account', 'ROLL_NUMBER_TAKEN')
+  }
   const { rows } = await query(
     `UPDATE users SET name=COALESCE($2,name), email=COALESCE(lower($3),email), phone=COALESCE($4,phone), hostel=COALESCE($5,hostel),
         graduation_year=COALESCE($6,graduation_year), gender=COALESCE($7,gender), avatar=COALESCE($8,avatar),
+        roll_number = CASE WHEN $9::boolean THEN NULLIF($10::text, '') ELSE roll_number END,
         profile_complete = (COALESCE($4,phone) IS NOT NULL AND COALESCE($5,hostel) IS NOT NULL AND COALESCE($6,graduation_year) IS NOT NULL AND COALESCE($7,gender) IS NOT NULL),
         updated_at=now()
      WHERE id=$1 RETURNING *`,
-    [req.user.id, b.name, b.email, b.phone, b.hostel, b.graduationYear, b.gender, b.avatar],
+    [req.user.id, b.name, b.email, b.phone, b.hostel, b.graduationYear, b.gender, b.avatar, setRoll, b.rollNumber ?? null],
   )
   res.json({ message: 'Profile updated', user: await userPayload(rows[0]) })
 }

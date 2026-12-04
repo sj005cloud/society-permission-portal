@@ -47,6 +47,7 @@ export async function fetchSocieties(): Promise<Array<SocietyInfo>> {
     name: s.name,
     abbreviation: s.abbreviation || s.name,
     iconColor: s.iconColor || '#4285F4',
+    logoUrl: s.logoUrl || undefined,
   }))
 }
 

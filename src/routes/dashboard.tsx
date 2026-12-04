@@ -36,6 +36,7 @@ import { PermissionsTab } from '../components/dashboard/permissions-tab'
 import { FacultyDashboard } from '../components/dashboard/faculty-dashboard'
 import { PermissionDetailView } from '../components/dashboard/permission-detail'
 import { AddPersonDialog } from '../components/dashboard/add-person-dialog'
+import { DashboardThemeToggle } from '../components/my/mode-toggle'
 
 import '../styles/dashboard.css'
 
@@ -52,7 +53,29 @@ export const Route = createFileRoute('/dashboard')({
   component: StudentDashboard,
 })
 
+// Logo files shipped with the app, for societies whose logo we already bundle
+const BUNDLED_LOGOS: Record<string, string> = { CCS: '/CCS_Bulb1.png' }
+
 function SocietyIcon({ soc, size }: { soc: SocietyInfo; size: number }) {
+  // Real logo first (bundled file, then the logo stored with the society). If an image cannot be loaded
+  // the next source is tried, and the original vector / initials placeholder is the last resort.
+  const sources = [BUNDLED_LOGOS[soc.abbreviation], soc.logoUrl].filter((s): s is string => !!s)
+  const [failed, setFailed] = useState(0)
+  const src = sources[failed]
+  if (src) {
+    return (
+      <img
+        className="sd-society-logo"
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailed((n) => n + 1)}
+      />
+    )
+  }
   if (soc.abbreviation === 'GDG') return <GDGIcon size={size} />
   if (soc.abbreviation === 'CCS') return <CCSIcon size={size} />
   return (
@@ -272,6 +295,7 @@ function StudentDashboard() {
         </nav>
 
         <div className="sd-navbar-right">
+          <DashboardThemeToggle />
           <button
             type="button"
             className="sd-icon-btn sd-bell-btn"
@@ -280,7 +304,11 @@ function StudentDashboard() {
             onClick={() => navigate({ to: '/notifications' })}
           >
             <BellIcon />
-            {unread > 0 && <span className="sd-bell-badge" aria-hidden="true" />}
+            {unread > 0 && (
+              <span className="sd-bell-badge" aria-hidden="true">
+                {unread > 99 ? '99+' : unread}
+              </span>
+            )}
           </button>
           <button type="button" className="sd-icon-btn" onClick={handleLogout} title="Logout" aria-label="Log out">
             <LogoutIcon />
@@ -419,7 +447,7 @@ function StudentDashboard() {
           ) : isGS ? (
             // ─── GS Views ───
             activeTab === 'overview' ? (
-              <GSOverviewTab data={societyData} />
+              <GSOverviewTab data={societyData} onOpenPermission={setOpenPermission} />
             ) : activeTab === 'team-info' ? (
               teamTab(true, 'Add Member')
             ) : activeTab === 'events' ? (

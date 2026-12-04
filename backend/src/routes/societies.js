@@ -9,7 +9,7 @@ const r = Router()
 r.use(requireAuth())
 
 const societyOut = (s) => ({
-  id: s.id, name: s.name, abbreviation: s.abbreviation, iconColor: s.icon_color, description: s.description,
+  id: s.id, name: s.name, abbreviation: s.abbreviation, iconColor: s.icon_color, logoUrl: s.logo_url || null, description: s.description,
   facultyPresidentId: s.faculty_president_id, createdAt: s.created_at, updatedAt: s.updated_at,
 })
 

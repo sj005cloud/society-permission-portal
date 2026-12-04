@@ -117,22 +117,24 @@ async function seedBase() {
  * Make every society from the official list exist (always runs; idempotent).
  * An existing society with the same name or the same abbreviation (e.g. the existing "CCS")
  * is treated as that society: it keeps its name and data; only the new, empty
- * category/domain/official faculty president columns are filled in.
+ * category/domain/official faculty president/logo columns are filled in.
  */
 export async function syncOfficialSocieties() {
   for (const o of OFFICIAL_SOCIETIES) {
     const fps = JSON.stringify(o.facultyPresidents)
+    const logo = o.logoUrl || null
     const hit = (await query(
       `SELECT id FROM societies WHERE lower(name)=lower($1) OR ($2::text IS NOT NULL AND lower(abbreviation)=lower($2)) ORDER BY (lower(name)=lower($1)) DESC LIMIT 1`,
       [o.name, o.abbreviation])).rows[0]
     if (hit) {
       await query(
-        `UPDATE societies SET category=COALESCE(category,$2), domain=COALESCE(domain,$3), official_faculty_presidents=COALESCE(official_faculty_presidents,$4::jsonb) WHERE id=$1`,
-        [hit.id, o.category, o.domain, fps])
+        `UPDATE societies SET category=COALESCE(category,$2), domain=COALESCE(domain,$3), official_faculty_presidents=COALESCE(official_faculty_presidents,$4::jsonb),
+            logo_url=COALESCE(logo_url,$5) WHERE id=$1`,
+        [hit.id, o.category, o.domain, fps, logo])
     } else {
       await query(
-        `INSERT INTO societies (name, abbreviation, category, domain, official_faculty_presidents) VALUES ($1,$2,$3,$4,$5::jsonb) ON CONFLICT (name) DO NOTHING`,
-        [o.name, o.abbreviation, o.category, o.domain, fps])
+        `INSERT INTO societies (name, abbreviation, category, domain, official_faculty_presidents, logo_url) VALUES ($1,$2,$3,$4,$5::jsonb,$6) ON CONFLICT (name) DO NOTHING`,
+        [o.name, o.abbreviation, o.category, o.domain, fps, logo])
     }
   }
 }

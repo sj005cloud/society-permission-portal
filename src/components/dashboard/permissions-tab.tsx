@@ -237,7 +237,7 @@ export function PermissionsTab({
           <div className="sd-form-row">
             <label className="sd-form-label">Permission Category</label>
             {selectedCategory ? (
-              <div className="sd-form-input" style={{ background: '#fafafa', color: '#666', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="sd-form-input" style={{ background: 'var(--sd-c-fafafa)', color: 'var(--sd-c-666666)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span>
                   {selectedCategory === 'room' ? 'Room Booking' :
                    selectedCategory === 'flex' ? 'Flex / Hoarding Approval Booking' :
@@ -248,7 +248,7 @@ export function PermissionsTab({
                 {!editing && (
                   <button
                     type="button"
-                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#999', display: 'flex', padding: 0 }}
+                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--sd-c-999999)', display: 'flex', padding: 0 }}
                     onClick={() => setSelectedCategory('')}
                     title="Clear Category"
                   >
@@ -368,7 +368,7 @@ export function PermissionsTab({
                     {maleOptions.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
                   </select>
                   {maleIds.length > 0 && (
-                    <p style={{ margin: '6px 4px 0', fontSize: 13, color: '#555' }}>
+                    <p style={{ margin: '6px 4px 0', fontSize: 13, color: 'var(--sd-c-555555)' }}>
                       {maleIds.map((id) => (
                         <span key={id} style={{ marginRight: 10 }}>
                           {nameOf(id)} <a role="button" style={{ cursor: 'pointer' }} onClick={() => setMaleIds((l) => l.filter((x) => x !== id))}>×</a>
@@ -386,7 +386,7 @@ export function PermissionsTab({
                     {femaleOptions.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
                   </select>
                   {femaleIds.length > 0 && (
-                    <p style={{ margin: '6px 4px 0', fontSize: 13, color: '#555' }}>
+                    <p style={{ margin: '6px 4px 0', fontSize: 13, color: 'var(--sd-c-555555)' }}>
                       {femaleIds.map((id) => (
                         <span key={id} style={{ marginRight: 10 }}>
                           {nameOf(id)} <a role="button" style={{ cursor: 'pointer' }} onClick={() => setFemaleIds((l) => l.filter((x) => x !== id))}>×</a>
@@ -457,7 +457,7 @@ export function PermissionsTab({
     <div className="sd-permission-pill" key={p.id} onClick={() => setViewId(p.id)}>
       <span className="sd-permission-pill-title">
         {p.title}
-        {note && <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: p.status === 'REVISION_REQUIRED' || p.status === 'REJECTED' ? '#d97706' : '#777' }}>{note}</span>}
+        {note && <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: p.status === 'REVISION_REQUIRED' || p.status === 'REJECTED' ? '#d97706' : 'var(--sd-c-777777)' }}>{note}</span>}
       </span>
       <ArrowRightCircleIcon />
     </div>

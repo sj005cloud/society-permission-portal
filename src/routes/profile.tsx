@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { LoaderCircle, RefreshCw, Save } from 'lucide-react'
 
+import { BackButton } from '@/components/my/back-button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,6 +32,9 @@ type ProfileUser = {
   avatar: string | null
   gender: Gender | null
   hostel: string | null
+  // 'STUDENT' for society members and General Secretaries; faculty / ADOSA / DOSA / admin accounts have no roll number
+  role: string
+  rollNumber: string | null
 }
 
 type ProfileResponse = {
@@ -41,7 +45,10 @@ type ProfileUpdate = {
   name: string
   gender: Gender
   hostel: string
+  rollNumber?: string
 }
+
+const ROLL_NUMBER_PATTERN = /^[A-Za-z0-9/-]{0,20}$/
 
 const HOSTELS_BY_GENDER: Record<Gender, readonly string[]> = {
   male: [
@@ -109,6 +116,8 @@ function parseProfileResponse(value: unknown): ProfileResponse {
       avatar: typeof rawUser.avatar === 'string' ? rawUser.avatar : null,
       gender,
       hostel,
+      role: typeof rawUser.role === 'string' ? rawUser.role : '',
+      rollNumber: typeof rawUser.rollNumber === 'string' ? rawUser.rollNumber : null,
     },
   }
 }
@@ -158,6 +167,7 @@ function ProfilePage() {
   const [name, setName] = useState('')
   const [gender, setGender] = useState<GenderSelection>('')
   const [hostel, setHostel] = useState('')
+  const [rollNumber, setRollNumber] = useState('')
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -184,6 +194,7 @@ function ProfilePage() {
         setName(user.name)
         setGender(user.gender ?? '')
         setHostel(user.hostel ?? '')
+        setRollNumber(user.rollNumber ?? '')
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
@@ -249,6 +260,13 @@ function ProfilePage() {
       return
     }
 
+    // Roll number exists for students only (society members and General Secretaries)
+    const isStudent = profile.role === 'STUDENT'
+    if (isStudent && !ROLL_NUMBER_PATTERN.test(rollNumber.trim())) {
+      setSaveError('Roll number can only contain letters, digits, "-" and "/" (up to 20 characters).')
+      return
+    }
+
     let photoUploaded = false
 
     try {
@@ -276,6 +294,7 @@ function ProfilePage() {
         name: name.trim(),
         gender,
         hostel,
+        ...(isStudent ? { rollNumber: rollNumber.trim() } : {}),
       }
       const response = await apiFetch('/auth/profile', {
         method: 'PATCH',
@@ -301,6 +320,7 @@ function ProfilePage() {
         })
       }
       setName(update.name)
+      setRollNumber(saved.rollNumber ?? '')
       setAvatarFile(null)
       setAvatarError(null)
       if (avatarInputRef.current) avatarInputRef.current.value = ''
@@ -323,6 +343,7 @@ function ProfilePage() {
 
   return (
     <main className="container mx-auto w-full max-w-5xl px-4 py-8 md:px-6">
+      <BackButton />
       <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">Account</p>
@@ -537,6 +558,30 @@ function ProfilePage() {
                       : 'Hostel options appear after you choose a gender.'}
                   </p>
                 </div>
+
+                {profile.role === 'STUDENT' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="profile-roll-number">Roll number</Label>
+                    <Input
+                      id="profile-roll-number"
+                      name="rollNumber"
+                      autoComplete="off"
+                      inputMode="text"
+                      maxLength={20}
+                      value={rollNumber}
+                      onChange={(event) => {
+                        setRollNumber(event.currentTarget.value)
+                        setSaveError(null)
+                        setSavedMessage(null)
+                      }}
+                      disabled={isSaving}
+                      aria-describedby="roll-number-help"
+                    />
+                    <p id="roll-number-help" className="text-xs text-muted-foreground">
+                      Your university roll number.
+                    </p>
+                  </div>
+                )}
               </div>
 
               {saveError && (

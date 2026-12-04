@@ -4,6 +4,7 @@ import { getStoredAuth } from '@/data/auth'
 import { useCallback, useEffect, useState } from 'react'
 import { Bell, CheckCheck, LoaderCircle, RefreshCw } from 'lucide-react'
 
+import { BackButton } from '@/components/my/back-button'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -289,6 +290,7 @@ function NotificationsPage() {
 
   return (
     <main className="container mx-auto w-full max-w-5xl px-4 py-8 md:px-6">
+      <BackButton />
       <header className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <p className="text-sm font-medium text-muted-foreground">Updates</p>
@@ -457,10 +459,15 @@ function NotificationsPage() {
                         {href ? (
                           <a
                             href={href}
-                            onClick={() => {
-                              if (!notification.readAt) {
-                                void apiFetch(`/notifications/${encodeURIComponent(notification.id)}/read`, { method: 'PATCH', keepalive: true })
-                              }
+                            onClick={(event) => {
+                              // keep the browser's own behaviour for "open in new tab" clicks and for already-read items
+                              if (notification.readAt || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                              // Mark it read first, then open the permission, so the dashboard's unread count is already up to date.
+                              event.preventDefault()
+                              const open = () => window.location.assign(href)
+                              void apiFetch(`/notifications/${encodeURIComponent(notification.id)}/read`, { method: 'PATCH', keepalive: true })
+                                .catch(() => undefined)
+                                .finally(open)
                             }}
                             className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
                           >

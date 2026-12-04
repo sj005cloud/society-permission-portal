@@ -223,3 +223,62 @@ test('permission list sorts by request date both ways and filters by event', asy
   const byEvent = (await api.get('/permissions').query({ eventId: withEvent.eventId, societyId: withEvent.society.id }).set(as('dosa'))).body.data
   assert.ok(byEvent.length > 0 && byEvent.every((x) => x.eventId === withEvent.eventId))
 })
+
+test('society logos: stored from the official list, returned by the API, GDG (no official entry) has none', async () => {
+  for (const who of ['adosa', 'dosa', 'gs']) {
+    const list = (await api.get('/societies').set(as(who))).body
+    for (const s of list) assert.ok('logoUrl' in s, `${who}: logoUrl missing on ${s.name}`)
+  }
+  const list = (await api.get('/societies').set(as('dosa'))).body
+  for (const o of OFFICIAL_SOCIETIES) {
+    const s = list.find((x) => x.name === o.name || (o.abbreviation && x.abbreviation === o.abbreviation))
+    assert.ok(s, o.name)
+    assert.ok(o.logoUrl, `${o.name} has no logo in the official data`)
+    assert.equal(s.logoUrl, o.logoUrl, o.name)
+    assert.match(s.logoUrl, /^https:\/\//)
+  }
+  assert.equal(list.find((s) => s.name === 'GDG').logoUrl, null)
+  // the society detail response carries it too
+  assert.equal((await api.get(`/societies/${official.id}`).set(as('adosa'))).body.logoUrl, OFFICIAL_SOCIETIES.find((o) => o.name === official.name).logoUrl)
+  // a logo that is already stored is never overwritten by the boot-time sync
+  await pool.query(`UPDATE societies SET logo_url='https://example.test/custom.png' WHERE id=$1`, [official.id])
+  await seed()
+  assert.equal((await api.get(`/societies/${official.id}`).set(as('adosa'))).body.logoUrl, 'https://example.test/custom.png')
+})
+
+test('roll number: students can save and clear it; faculty / admin accounts never get one', async () => {
+  // students: society member and General Secretary
+  for (const who of ['member', 'gs']) {
+    const before = (await api.get('/auth/me').set(as(who))).body.user
+    assert.equal(before.rollNumber, null)
+    const roll = who === 'member' ? '102203001' : '102203002'
+    const saved = await api.patch('/auth/profile').set(as(who)).send({ rollNumber: ` ${roll} ` })
+    assert.equal(saved.status, 200)
+    assert.equal(saved.body.user.rollNumber, roll)
+    const me = (await api.get('/auth/me').set(as(who))).body.user
+    assert.equal(me.rollNumber, roll)
+    // saving other profile fields leaves it untouched
+    await api.patch('/auth/profile').set(as(who)).send({ name: me.name })
+    assert.equal((await api.get('/auth/me').set(as(who))).body.user.rollNumber, roll)
+  }
+  // invalid characters rejected, and one roll number cannot be linked to two accounts
+  assert.equal((await api.patch('/auth/profile').set(as('member')).send({ rollNumber: 'abc def!' })).status, 400)
+  assert.equal((await api.patch('/auth/profile').set(as('gs')).send({ rollNumber: '102203001' })).status, 409)
+  // clearing
+  const cleared = await api.patch('/auth/profile').set(as('member')).send({ rollNumber: '' })
+  assert.equal(cleared.status, 200)
+  assert.equal(cleared.body.user.rollNumber, null)
+
+  // faculty president, ADOSA, DOSA, admin: ignored on write, never returned
+  for (const who of ['fp', 'adosa', 'dosa', 'admin']) {
+    const r = await api.patch('/auth/profile').set(as(who)).send({ rollNumber: '999999999' })
+    assert.equal(r.status, 200, who)
+    assert.equal(r.body.user.rollNumber, null, who)
+    assert.equal((await api.get('/auth/me').set(as(who))).body.user.rollNumber, null, who)
+    const row = (await pool.query(`SELECT roll_number FROM users WHERE email=$1`, [`${{ fp: 'faculty', adosa: 'adosa', dosa: 'dosa', admin: 'admin' }[who]}@thapar.edu`])).rows[0]
+    assert.equal(row.roll_number, null, `${who} row`)
+  }
+  // login payload follows the same rule
+  const login = await api.post('/auth/login').send({ email: 'soc@thapar.edu', password: 'User@123' })
+  assert.equal(login.body.user.rollNumber, '102203002')
+})

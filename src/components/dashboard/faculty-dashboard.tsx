@@ -130,13 +130,13 @@ export function FacultyDashboard({
     <div className="sd-permission-pill" key={p.id} onClick={() => setViewId(p.id)}>
       <span className="sd-permission-pill-title">
         {p.title}
-        <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: '#777' }}>
+        <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: 'var(--sd-c-777777)' }}>
           {p.society?.name} · {p.typeLabel}{p.event ? ` · ${p.event.name}` : ''} · {fmtDate(p.dateFrom)}
           {p.dateTo !== p.dateFrom ? ` → ${fmtDate(p.dateTo)}` : ''}
           {(p.submittedAt || p.createdAt) ? ` · requested ${fmtDate((p.submittedAt || p.createdAt)!.slice(0, 10))}` : ''}
         </span>
         {!queueOnly && (
-          <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: p.status === 'REVISION_REQUIRED' || p.status === 'REJECTED' ? '#d97706' : '#777' }}>
+          <span style={{ marginLeft: 12, fontSize: 12, fontWeight: 400, color: p.status === 'REVISION_REQUIRED' || p.status === 'REJECTED' ? '#d97706' : 'var(--sd-c-777777)' }}>
             {statusLabel(p.status)}
           </span>
         )}

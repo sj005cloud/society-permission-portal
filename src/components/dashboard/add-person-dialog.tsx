@@ -91,7 +91,7 @@ export function AddPersonDialog({
               <>
                 <p className="sd-form-label">Share this activation link with {name || 'them'}:</p>
                 <input className="sd-form-input" readOnly value={result.activationUrl} onFocus={(e) => e.currentTarget.select()} />
-                <p style={{ fontSize: 12, color: '#777' }}>
+                <p style={{ fontSize: 12, color: 'var(--sd-c-777777)' }}>
                   Single use; expires {result.expiresAt ? new Date(result.expiresAt).toLocaleDateString() : 'in 7 days'}.
                 </p>
                 <button
