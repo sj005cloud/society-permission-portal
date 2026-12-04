@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { query, tx } from '../db.js'
 import { isFacultyPresidentOf, isGeneralSecretary, requireAuth } from '../auth.js'
 import { officialEmail, personName, provisionMembership } from '../accounts.js'
+import { budgetSummary } from '../budget.js'
 import { badRequest, conflict, forbidden, notFound, parse, wrap } from '../util.js'
 
 const r = Router()
@@ -60,12 +61,12 @@ r.get('/:id', wrap(async (req, res) => {
 
   const roleName = { GENERAL_SECRETARY: 'General Secretary', FACULTY_VICE_PRESIDENT: 'Faculty Vice President', CORE: 'Core', EXECUTIVE: 'Executive', MEMBER: 'Member' }
   const leadership = []
-  if (s.fp_name) leadership.push({ role: 'Faculty President', name: s.fp_name })
+  if (s.fp_name) leadership.push({ role: 'Faculty President', name: s.fp_name, userId: s.faculty_president_id })
   // No Faculty President account linked yet: show the name(s) from the official society list.
   else for (const fp of s.official_faculty_presidents || []) leadership.push({ role: fp.title || 'Faculty President', name: fp.name })
-  people.filter((p) => p.role === 'FACULTY_VICE_PRESIDENT').forEach((p) => leadership.push({ role: 'Faculty Vice President', name: p.name }))
-  people.filter((p) => p.role === 'GENERAL_SECRETARY').forEach((p) => leadership.push({ role: 'General Secretary', name: p.name }))
-  people.filter((p) => p.role === 'HEAD').forEach((p) => leadership.push({ role: p.title || 'Head', name: p.name }))
+  people.filter((p) => p.role === 'FACULTY_VICE_PRESIDENT').forEach((p) => leadership.push({ role: 'Faculty Vice President', name: p.name, userId: p.user_id }))
+  people.filter((p) => p.role === 'GENERAL_SECRETARY').forEach((p) => leadership.push({ role: 'General Secretary', name: p.name, userId: p.user_id }))
+  people.filter((p) => p.role === 'HEAD').forEach((p) => leadership.push({ role: p.title || 'Head', name: p.name, userId: p.user_id }))
 
   res.json({
     ...societyOut(s),
@@ -79,9 +80,9 @@ r.get('/:id', wrap(async (req, res) => {
       nightIntime: inLate(req.user.id) ? 'Yes' : 'No',
     },
     leadership,
-    coreMembers: people.filter((p) => p.role === 'CORE').map((p) => ({ role: p.title || 'Core', name: p.name })),
-    executiveCommittee: people.filter((p) => p.role === 'EXECUTIVE').map((p) => ({ role: p.title || 'Executive', name: p.name })),
-    regularMembers: people.filter((p) => p.role === 'MEMBER').map((p) => ({ role: p.title || 'Member', name: p.name })),
+    coreMembers: people.filter((p) => p.role === 'CORE').map((p) => ({ role: p.title || 'Core', name: p.name, userId: p.user_id })),
+    executiveCommittee: people.filter((p) => p.role === 'EXECUTIVE').map((p) => ({ role: p.title || 'Executive', name: p.name, userId: p.user_id })),
+    regularMembers: people.filter((p) => p.role === 'MEMBER').map((p) => ({ role: p.title || 'Member', name: p.name, userId: p.user_id })),
     // gender is only exposed to the society's own General Secretary (used for night-intime lists)
     category: s.category,
     domain: s.domain,
@@ -92,6 +93,30 @@ r.get('/:id', wrap(async (req, res) => {
       ...(mine?.role === 'GENERAL_SECRETARY' || req.user.role === 'ADMIN' ? { gender: p.gender, hostel: p.hostel } : {}),
     })),
   })
+}))
+
+// Budget dashboard: sanctioned / utilised / remaining for this society only (same visibility as the society itself)
+r.get('/:id/budget', wrap(async (req, res) => {
+  const s = (await query('SELECT id FROM societies WHERE id=$1', [req.params.id])).rows[0]
+  if (!s || !(await canSee(req.user, s.id))) throw notFound('Society not found')
+  res.json(await budgetSummary(s.id))
+}))
+
+// Compact student profile for the Team Info pop-up. Only people who may see the society's team page
+// (its General Secretary, its Faculty President, ADOSA, DOSA, admin) may open it, and only for a person on that team.
+r.get('/:id/people/:userId', wrap(async (req, res) => {
+  const { id, userId } = req.params
+  const s = (await query('SELECT id, faculty_president_id FROM societies WHERE id=$1', [id])).rows[0]
+  if (!s || !(await canSee(req.user, id))) throw notFound('Society not found')
+  const allowed = ['ADMIN', 'ADOSA', 'DOSA', 'FACULTY_PRESIDENT'].includes(req.user.role) || (await isGeneralSecretary(req.user.id, id))
+  if (!allowed) throw forbidden('You are not allowed to view member profiles')
+  const { rows } = await query(
+    `SELECT u.id, u.name, u.email, u.role, u.hostel, u.roll_number FROM users u
+     WHERE u.id = $2::uuid AND (u.id = $3 OR EXISTS (SELECT 1 FROM memberships m WHERE m.society_id = $1 AND m.user_id = u.id))`,
+    [id, userId, s.faculty_president_id])
+  if (!rows[0]) throw notFound('Person not found in this society')
+  const u = rows[0]
+  res.json({ userId: u.id, name: u.name, rollNumber: u.roll_number || null, hostel: u.hostel || null, email: u.email })
 }))
 
 r.post('/:id/join', wrap(async (req, res) => {

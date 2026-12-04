@@ -28,7 +28,7 @@ import {
 
 // ─── Tab components ───
 import { GSOverviewTab } from '../components/dashboard/gs-overview'
-import { TeamInfoTab } from '../components/dashboard/gs-team-info'
+import { SocietyInfoTab } from '../components/dashboard/society-info'
 import { GSEventsTab } from '../components/dashboard/gs-events'
 import { MemberOverviewTab } from '../components/dashboard/member-overview'
 import { MemberEventsTab } from '../components/dashboard/member-events'
@@ -254,7 +254,7 @@ function StudentDashboard() {
         <p className="sd-empty-text">Loading…</p>
       </div>
     ) : (
-      <TeamInfoTab data={societyData} onAdd={canAdd ? () => setAdding(true) : undefined} addLabel={label} />
+      <SocietyInfoTab data={societyData} onAdd={canAdd ? () => setAdding(true) : undefined} addLabel={label} />
     )
 
   const selected = societies.find((s) => s.id === selectedSociety)

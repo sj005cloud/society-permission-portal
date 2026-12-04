@@ -5,6 +5,7 @@ import { EDITABLE, HOLDS_ROOM, PERMISSION_TYPES, evaluateTransition, needsCommen
 import { buildTimeline, objectionOut, permissionOut, bookingOut, stepOut } from './serializers.js'
 import { notifyTransition } from './notify.js'
 import { canAccessOfficialDocument } from './officialDocument.js'
+import { recordUtilisationOnFinalApproval } from './budget.js'
 
 export const PERM_SELECT = `
   SELECT p.*, s.name AS society_name, s.abbreviation AS society_abbr, e.name AS event_name, u.name AS creator_name,
@@ -246,8 +247,10 @@ export async function transition(client, user, id, toStatus, comment) {
   if (perm.type === 'EVENT' && perm.event_id) {
     await client.query(`UPDATE events SET status=$2, updated_at=now() WHERE id=$1`, [perm.event_id, toStatus])
   }
+  // Final DOSA approval is the only moment an event budget becomes "utilised" (recorded once per permission).
+  const budget = toStatus === 'CONFIRMED' ? await recordUtilisationOnFinalApproval(client, perm, step.id) : { recorded: false }
   await notifyTransition(client, { perm, toStatus, kind: verdict.kind, actorId: user.id, comment: text })
-  return { step, kind: verdict.kind }
+  return { step, kind: verdict.kind, budget }
 }
 
 // ── rejected → brand new permission ──────────────────────────────────────────

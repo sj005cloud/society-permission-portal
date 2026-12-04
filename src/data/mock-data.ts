@@ -201,7 +201,7 @@ export const MEMBER_TABS: { id: Tab; label: string }[] = [
 
 export const GS_TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'team-info', label: 'Team Info' },
+  { id: 'team-info', label: 'Society Info' },
   { id: 'events', label: 'Events' },
   { id: 'permissions', label: 'Permissions' },
 ]
@@ -210,5 +210,5 @@ export const GS_TABS: { id: Tab; label: string }[] = [
 export const FACULTY_TABS: { id: Tab; label: string }[] = [
   { id: 'pending', label: 'Pending Approvals' },
   { id: 'all', label: 'All Permissions' },
-  { id: 'team-info', label: 'Team Info' },
+  { id: 'team-info', label: 'Society Info' },
 ]

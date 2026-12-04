@@ -100,11 +100,11 @@ r.post('/:id/submit', wrap(async (req, res) => {
 // Approve / reject / flag. Body: { toStatus, comment }
 r.post('/:id/approval', wrap(async (req, res) => {
   const b = parse(z.object({ toStatus: z.enum(STATUSES), comment: z.string().nullable().optional() }), req.body)
-  const { step } = await tx((c) => transition(c, req.user, req.params.id, b.toStatus, b.comment))
+  const { step, budget } = await tx((c) => transition(c, req.user, req.params.id, b.toStatus, b.comment))
   // Final DOSA approval: produce the official document (after commit, so a PDF problem never undoes the approval).
   if (b.toStatus === 'CONFIRMED') await generateOfficialDocument(req.params.id)
   const detail = await permissionDetail(req.params.id, req.user)
-  res.status(201).json({ ...detail.approvalSteps.find((s) => s.id === step.id), permission: detail })
+  res.status(201).json({ ...detail.approvalSteps.find((s) => s.id === step.id), permission: detail, ...(budget?.exceeds ? { budgetWarning: 'This approval takes the society above its sanctioned budget.' } : {}) })
 }))
 
 // Official permission document: only that society's GS and Faculty President, ADOSA and DOSA.

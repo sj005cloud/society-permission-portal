@@ -9,16 +9,19 @@ export function TeamInfoTab({
   data,
   onAdd,
   addLabel = 'Add Member',
+  onSelectPerson,
 }: {
   data: SocietyDetail
   onAdd?: () => void
   addLabel?: string
+  /** When given, names that belong to a real account become clickable (Society Info profile pop-up). */
+  onSelectPerson?: (userId: string) => void
 }) {
   let n = 0
   const fill = (people: Array<LeaderMember>, role: string, slots: number) =>
     people.length > 0
       ? people.map((p) => ({ ...p, placeholder: false }))
-      : Array.from({ length: slots }, () => ({ role, name: `User ${++n}`, placeholder: true }))
+      : Array.from({ length: slots }, () => ({ role, name: `User ${++n}`, placeholder: true, userId: undefined as string | undefined }))
 
   const isFaculty = (l: LeaderMember) => l.role.startsWith('Faculty') || l.role.toLowerCase().includes('advisor')
   const faculty = data.leadership.filter((l) => isFaculty(l) && l.role !== 'Faculty Vice President')
@@ -77,7 +80,15 @@ export function TeamInfoTab({
                     <div className="sd-leader-avatar" />
                     <div className="sd-leader-info">
                       <span className="sd-leader-role">{p.role}</span>
-                      <span className="sd-leader-name">{p.name}{p.placeholder ? ' (placeholder)' : ''}</span>
+                      <span className="sd-leader-name">
+                        {onSelectPerson && p.userId && !p.placeholder ? (
+                          <button type="button" className="sd-si-name-btn" onClick={() => onSelectPerson(p.userId!)} aria-label={`View profile of ${p.name}`}>
+                            {p.name}
+                          </button>
+                        ) : (
+                          <>{p.name}{p.placeholder ? ' (placeholder)' : ''}</>
+                        )}
+                      </span>
                     </div>
                   </div>
                 ))}

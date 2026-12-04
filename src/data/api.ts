@@ -179,7 +179,19 @@ export interface ProvisionResult {
   expiresAt?: string
 }
 
+export interface PersonProfile { userId: string; name: string; rollNumber: string | null; hostel: string | null; email: string }
+export interface SocietyBudget {
+  societyId: string
+  sanctioned: number
+  utilised: number
+  remaining: number
+  overBudgetBy: number
+  warnings: Array<{ code: string; message: string }>
+}
+
 export const societyApi = {
+  budget: (id: string) => apiClient.get<SocietyBudget>(`/societies/${id}/budget`),
+  person: (id: string, userId: string) => apiClient.get<PersonProfile>(`/societies/${id}/people/${userId}`),
   leave: (id: string) => apiClient.delete(`/societies/${id}/leave`),
   addMember: (id: string, body: { name: string; email: string; role: string; title?: string }) =>
     apiClient.post<ProvisionResult>(`/societies/${id}/members`, body),

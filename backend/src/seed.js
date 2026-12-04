@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import { config } from './config.js'
 import { pool, query } from './db.js'
 import { OFFICIAL_SOCIETIES } from './data/officialSocieties.js'
+import { initialiseBudgets } from './budget.js'
 
 const ROOMS = [
   ['B Block', 'B-101', 60, 'Classroom'], ['B Block', 'B-Seminar Hall', 120, 'Seminar Hall'],
@@ -142,6 +143,7 @@ export async function syncOfficialSocieties() {
 export async function seed() {
   await seedBase()
   await syncOfficialSocieties()
+  await initialiseBudgets() // per-society budget records (+ budgets of events approved before this feature)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

@@ -27,6 +27,7 @@ export interface SocietyInfo {
 export interface LeaderMember {
   role: string
   name: string
+  userId?: string
 }
 
 export interface EventInfo {
