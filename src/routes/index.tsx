@@ -6,7 +6,7 @@ import type { AuthUser, GSEventInfo, SocietyDetail, SocietyInfo, Tab } from '../
 import { getStoredAuth, clearStoredAuth } from '../data/auth'
 import { MEMBER_TABS, GS_TABS, FACULTY_TABS } from '../data/mock-data'
 import { eventApi, errMsg, fetchSocieties, fetchSocietyDetail, adaptEvent, societyApi } from '../data/api'
-import { BellIcon, RefreshIcon, GDGIcon, CCSIcon, PlusCircleIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
+import { BellIcon, LogoutIcon, GDGIcon, CCSIcon, PlusCircleIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 
 // ─── Tab components ───
 import { GSOverviewTab } from '../components/dashboard/gs-overview'
@@ -181,7 +181,7 @@ function StudentDashboard() {
             <span className="sd-bell-badge" />
           </button>
           <button className="sd-icon-btn" onClick={handleLogout} title="Logout">
-            <RefreshIcon />
+            <LogoutIcon />
           </button>
           <div className="sd-user-section">
             <img src={user.avatar} alt="Avatar" className="sd-user-avatar" />

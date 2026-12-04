@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { FileUpload } from './file-upload'
 import { errMsg, eventApi, uploadFile } from '../../data/api'
 import type { SocietyDetail, GSEventInfo } from '../../data/types'
 import {
@@ -9,7 +10,6 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   CheckCircleIcon,
-  UploadIcon,
 } from '../icons'
 
 export function GSEventsTab({ data, onChanged }: { data: SocietyDetail; onChanged?: () => void }) {
@@ -241,11 +241,7 @@ export function GSEventsTab({ data, onChanged }: { data: SocietyDetail; onChange
 
           <div className="sd-form-row">
             <label className="sd-form-label">Event Logo</label>
-            <label className="sd-form-upload">
-              <UploadIcon />
-              <span>Upload Event Logo</span>
-              <input type="file" name="logo" accept="image/*" />
-            </label>
+            <FileUpload name="logo" accept="image/*" label="Upload Event Logo" />
           </div>
 
           <div className="sd-form-row">
@@ -280,11 +276,7 @@ export function GSEventsTab({ data, onChanged }: { data: SocietyDetail; onChange
 
           <div className="sd-form-row">
             <label className="sd-form-label">Documents</label>
-            <label className="sd-form-upload">
-              <UploadIcon />
-              <span>Upload Document</span>
-              <input type="file" name="document" accept=".pdf,.doc,.docx" />
-            </label>
+            <FileUpload name="document" accept=".pdf,.doc,.docx" label="Upload Document" />
           </div>
         </form>
       </div>

@@ -1,3 +1,15 @@
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+// Local development: read backend/.env (the README says `cp .env.example .env`, but Node does not load it by itself).
+// Real environment variables always win, and on Render there is no .env file, so this does nothing there.
+try {
+  const envFile = fileURLToPath(new URL('../.env', import.meta.url))
+  if (typeof process.loadEnvFile === 'function' && fs.existsSync(envFile)) process.loadEnvFile(envFile)
+} catch {
+  /* ignore a malformed .env; defaults below still apply */
+}
+
 const isProd = process.env.NODE_ENV === 'production'
 
 export const config = {

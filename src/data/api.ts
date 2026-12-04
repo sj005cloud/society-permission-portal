@@ -16,7 +16,14 @@ import type {
 const API = API_BASE.replace(/\/$/, '')
 
 export const errMsg = (e: any, fallback = 'Something went wrong') =>
-  e?.response?.data?.message || e?.response?.data?.error || (e?.code === 'ECONNABORTED' ? 'The server is waking up, please try again in a moment' : e?.message) || fallback
+  e?.response?.data?.message ||
+  e?.response?.data?.error ||
+  (e?.code === 'ECONNABORTED'
+    ? 'The server is waking up, please try again in a moment'
+    : !e?.response && e?.code === 'ERR_NETWORK'
+      ? `Cannot reach the API at ${API_BASE}. Check that the backend is running and VITE_API_URL is correct.`
+      : e?.message) ||
+  fallback
 
 // ─── formatting ───
 export function fmtDate(v?: string | null): string {

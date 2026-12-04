@@ -999,8 +999,16 @@
   color: #1a1a1a;
   border-color: #1a1a1a;
 }
+.sd-form-upload { position: relative; }
+/* visually hidden (not display:none) so the browser's file picker and keyboard focus keep working */
 .sd-form-upload input {
-  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
 }
 
 /* ─── Permissions Tab ─── */
@@ -1064,3 +1072,149 @@
   font-weight: 500;
   color: #1a1a1a;
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   Figma redesign pass  (typography · maroon brand colour · panel shell)
+   Appended last so it refines the rules above without changing any markup
+   contract. Safe to remove to revert to the previous look.
+   ═══════════════════════════════════════════════════════════════════ */
+.sd-root {
+  --brand: #6b0000;
+  --brand-dark: #4a0000;
+  --ink: #111827;
+  --muted: #6b7280;
+  --panel: #f8f8f8;
+  --ok: #34a853;
+  --warn: #fbbc04;
+  --idle: #b3b3b3;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+}
+.sd-root button,
+.sd-root input,
+.sd-root select,
+.sd-root textarea {
+  font-family: inherit;
+}
+
+/* Navbar */
+.sd-navbar { box-sizing: border-box; padding: 16px 32px 16px 28px; min-height: 88px; }
+.sd-navbar-left { width: 240px; }
+.sd-ti-logo { width: 56px; height: 56px; background-color: var(--brand); }
+.sd-ti-logo span { font-size: 22px; font-weight: 700; }
+.sd-nav-arrow-btn,
+.sd-icon-btn { width: 48px; height: 48px; background: var(--panel); color: var(--ink); }
+.sd-icon-btn:hover { background: #ececec; }
+.sd-bell-badge { top: 11px; right: 13px; background: #dc2626; border-color: var(--panel); }
+.sd-tab-bar { background: var(--panel); padding: 6px 10px; gap: 6px; }
+.sd-tab { font-size: 14px; font-weight: 400; padding: 10px 16px; color: #555; }
+.sd-tab.active { color: var(--ink); font-weight: 500; }
+.sd-tab-dot { font-size: 11px; color: #000; }
+.sd-user-avatar { width: 48px; height: 48px; }
+.sd-user-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.sd-user-email { font-size: 12px; color: #6b7280; }
+
+/* Sidebar + content panel shell */
+.sd-content { padding-top: 0; gap: 16px; }
+.sd-sidebar { background: var(--panel); border-top-right-radius: 40px; border-bottom-right-radius: 40px; padding: 28px 20px; }
+.sd-sidebar-title { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 20px; }
+.sd-society-item { padding: 12px 14px; border-radius: 12px; }
+.sd-society-item.selected { background: #000; }
+.sd-society-name { font-size: 14px; font-weight: 500; }
+.sd-join-btn { font-size: 14px; }
+.sd-join-icon { width: 40px; height: 40px; }
+.sd-main {
+  background: var(--panel);
+  border-top-left-radius: 40px;
+  border-bottom-right-radius: 40px;
+  padding: 28px 32px 40px;
+}
+.sd-empty-text { font-size: 18px; font-weight: 600; }
+
+/* Titles, cards, rows */
+.sd-page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.2px; }
+.sd-section-title { font-size: 15px; font-weight: 600; }
+.sd-card { border-radius: 14px; padding: 20px 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02); }
+.sd-profile-label,
+.sd-detail-label { font-size: 13px; font-weight: 500; color: var(--ink); }
+.sd-profile-value,
+.sd-detail-value { font-size: 13px; color: var(--muted); }
+.sd-leader-role { font-weight: 600; }
+.sd-leader-name { color: var(--muted); }
+.sd-leader-avatar { background: var(--panel); }
+
+/* Buttons */
+.sd-action-btn,
+.sd-outline-btn {
+  border: 1.5px solid #000;
+  border-radius: 9999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+  background: #fff;
+}
+.sd-action-btn:hover,
+.sd-outline-btn:hover { background: #f1f1f1; }
+.sd-leave-btn { border-width: 1.5px; border-color: #e11d48; color: #e11d48; padding: 10px 20px; font-size: 14px; font-weight: 500; background: #fff; }
+.sd-submit-btn { background: #000; font-weight: 500; padding: 12px 26px; }
+.sd-download-btn { border-radius: 9999px; font-weight: 500; }
+
+/* Events accordion + approval timeline */
+.sd-accordion-item { border-radius: 10px; background: #fff; }
+.sd-accordion-title { font-size: 15px; font-weight: 500; }
+.sd-event-detail-title { letter-spacing: 0.12em; font-weight: 600; }
+.sd-timeline-dot.completed,
+.sd-timeline-line.completed { background: var(--ok); }
+.sd-timeline-dot.flagged,
+.sd-timeline-line.flagged { background: var(--warn); }
+.sd-timeline-label { font-weight: 600; }
+.sd-mini-timeline-dot.completed,
+.sd-mini-timeline-line.completed { background: var(--ok); }
+.sd-mini-timeline-dot.flagged,
+.sd-mini-timeline-line.flagged { background: var(--warn); }
+
+/* Forms (create event / permission forms) */
+.sd-create-event-title { font-size: 24px; font-weight: 600; }
+.sd-form-row { grid-template-columns: 210px 1fr; }
+.sd-form-label { font-size: 13px; font-weight: 500; }
+.sd-form-input { border-radius: 8px; font-size: 13px; padding: 11px 14px; color: #444; box-shadow: none; border: 1px solid transparent; }
+.sd-form-input:focus { border-color: #000; }
+.sd-form-input::placeholder { color: #777; }
+.sd-form-upload {
+  width: fit-content;
+  justify-content: flex-start;
+  border: 1.5px dashed #222;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  color: #444;
+  font-size: 13px;
+}
+.sd-form-upload:hover { border-color: #000; background: #fff; }
+
+/* Permission list pills */
+.sd-permission-pill { border-radius: 10px; background: #fff; }
+.sd-permission-pill-title { font-size: 15px; font-weight: 500; }
+.sd-permissions-section-title { font-size: 22px; font-weight: 600; }
+
+@media (max-width: 800px) {
+  .sd-navbar { padding: 12px 16px; min-height: 72px; }
+  .sd-main { border-top-left-radius: 24px; border-bottom-right-radius: 0; padding: 20px 16px 32px; }
+  .sd-form-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* ─── File upload: chosen file name / preview ─── */
+.sd-upload-wrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.sd-upload-chosen {
+  display: flex; align-items: center; gap: 10px; max-width: 100%;
+  background: #fff; border-radius: 10px; padding: 6px 8px 6px 6px; font-size: 13px; color: #333;
+}
+.sd-upload-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+.sd-upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sd-upload-size { color: #888; }
+.sd-upload-remove {
+  border: none; background: #f1f1f1; border-radius: 50%; width: 22px; height: 22px; line-height: 1;
+  cursor: pointer; color: #444; font-size: 15px; flex-shrink: 0;
+}
+.sd-upload-remove:hover { background: #e2e2e2; }

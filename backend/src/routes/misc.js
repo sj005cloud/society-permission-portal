@@ -111,10 +111,18 @@ const ALLOWED_MIME = new Set([
 
 files.post('/', requireAuth(), upload.single('file'), wrap(async (req, res) => {
   if (!req.file) throw badRequest('Attach a file in the "file" field')
-  if (!ALLOWED_MIME.has(req.file.mimetype)) throw badRequest('Only PDF, Word documents and images are allowed', 'UNSUPPORTED_TYPE')
+  // Some browsers/OSes report a generic MIME type (application/octet-stream) for .docx etc. — fall back to the extension.
+  const EXT_MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }
+  let mime = req.file.mimetype
+  if (!ALLOWED_MIME.has(mime)) {
+    const byExt = EXT_MIME[(req.file.originalname.split('.').pop() || '').toLowerCase()]
+    if (byExt && (mime === 'application/octet-stream' || !mime)) mime = byExt
+  }
+  if (!ALLOWED_MIME.has(mime)) throw badRequest('Only PDF, Word documents and images (PNG, JPG, WEBP, GIF) are allowed', 'UNSUPPORTED_TYPE')
   const { rows } = await query(
     `INSERT INTO files (filename, mime, size, data, uploaded_by) VALUES ($1,$2,$3,$4,$5) RETURNING id, filename, mime, size`,
-    [req.file.originalname.slice(0, 200), req.file.mimetype, req.file.size, req.file.buffer, req.user.id])
+    [req.file.originalname.slice(0, 200), mime, req.file.size, req.file.buffer, req.user.id])
   res.status(201).json({ id: rows[0].id, url: `/files/${rows[0].id}`, filename: rows[0].filename, mime: rows[0].mime, size: rows[0].size })
 }))
 

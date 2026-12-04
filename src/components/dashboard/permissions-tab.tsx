@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { PermissionItem, RoomInfo, SocietyDetail } from '../../data/types'
+import { FileUpload } from './file-upload'
 import { errMsg, fetchRooms, fmtDate, permissionApi, toDay, uploadFile } from '../../data/api'
 import { PermissionDetailView, statusLabel } from './permission-detail'
 import {
   ArrowRightCircleIcon,
   PlusCircleIcon,
-  UploadIcon,
   XCircleIcon,
 } from '../icons'
 
@@ -307,11 +307,7 @@ export function PermissionsTab({
               </div>
               <div className="sd-form-row">
                 <label className="sd-form-label">Additional Document</label>
-                <label className="sd-form-upload">
-                  <UploadIcon />
-                  <span>Upload Document</span>
-                  <input type="file" name="document" accept=".pdf,.doc,.docx" />
-                </label>
+                <FileUpload name="document" accept=".pdf,.doc,.docx" label="Upload Document" />
               </div>
             </>
           )}
@@ -320,11 +316,7 @@ export function PermissionsTab({
             <>
               <div className="sd-form-row">
                 <label className="sd-form-label">Additional Document</label>
-                <label className="sd-form-upload">
-                  <UploadIcon />
-                  <span>Upload Design</span>
-                  <input type="file" name="design" accept="image/*" />
-                </label>
+                <FileUpload name="design" accept="image/*" label="Upload Design" />
               </div>
               <div className="sd-form-row">
                 <label className="sd-form-label">Entier</label>
@@ -412,11 +404,7 @@ export function PermissionsTab({
               </div>
               <div className="sd-form-row">
                 <label className="sd-form-label">Additional Document</label>
-                <label className="sd-form-upload">
-                  <UploadIcon />
-                  <span>Upload Document</span>
-                  <input type="file" name="document" accept=".pdf,.doc,.docx" />
-                </label>
+                <FileUpload name="document" accept=".pdf,.doc,.docx" label="Upload Document" />
               </div>
             </>
           )}
@@ -449,11 +437,7 @@ export function PermissionsTab({
               </div>
               <div className="sd-form-row">
                 <label className="sd-form-label">Additional Document</label>
-                <label className="sd-form-upload">
-                  <UploadIcon />
-                  <span>Upload Document</span>
-                  <input type="file" name="document" accept=".pdf,.doc,.docx" />
-                </label>
+                <FileUpload name="document" accept=".pdf,.doc,.docx" label="Upload Document" />
               </div>
             </>
           )}

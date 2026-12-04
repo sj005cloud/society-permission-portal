@@ -266,9 +266,11 @@ function SignupPage() {
 const signupStyles = `
   .signup-page-root {
     min-height: 100vh;
-    background-color: #f5f5f5;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f4f4f4;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   }
+
+  .signup-page-root button, .signup-page-root input { font-family: inherit; }
 
   /* ─── Navbar ─── */
   .signup-navbar {
@@ -276,13 +278,13 @@ const signupStyles = `
     align-items: center;
     padding: 16px 32px;
     background: #ffffff;
-    border-bottom: 1px solid #e8e8e8;
+    border-bottom: none;
   }
 
   .ti-logo {
     width: 48px;
     height: 48px;
-    background-color: #3d1111;
+    background-color: #6b0000;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -305,8 +307,8 @@ const signupStyles = `
 
   .signup-title {
     font-size: 36px;
-    font-weight: 800;
-    color: #1a1a1a;
+    font-weight: 700;
+    color: #111827;
     margin: 0 0 40px 0;
     letter-spacing: -0.5px;
   }
@@ -339,7 +341,7 @@ const signupStyles = `
 
   .signup-label {
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 500;
     color: #1a1a1a;
   }
 
@@ -351,7 +353,7 @@ const signupStyles = `
   .signup-input {
     width: 100%;
     padding: 14px 16px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid transparent;
     border-radius: 10px;
     font-size: 14px;
     color: #1a1a1a;
@@ -362,8 +364,8 @@ const signupStyles = `
   }
 
   .signup-input:focus {
-    border-color: #3d1111;
-    box-shadow: 0 0 0 3px rgba(61, 17, 17, 0.08);
+    border-color: #6b0000;
+    box-shadow: 0 0 0 3px rgba(107, 0, 0, 0.1);
   }
 
   .signup-input::placeholder {
@@ -378,7 +380,7 @@ const signupStyles = `
   .signup-select {
     width: 100%;
     padding: 14px 16px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid transparent;
     border-radius: 10px;
     font-size: 14px;
     background: #ffffff;
@@ -392,8 +394,8 @@ const signupStyles = `
   }
 
   .signup-select:focus {
-    border-color: #3d1111;
-    box-shadow: 0 0 0 3px rgba(61, 17, 17, 0.08);
+    border-color: #6b0000;
+    box-shadow: 0 0 0 3px rgba(107, 0, 0, 0.1);
   }
 
   .placeholder-value {
@@ -478,8 +480,8 @@ const signupStyles = `
   .gender-btn {
     flex: 1;
     padding: 12px 16px;
-    border: 1px solid #e0e0e0;
-    border-radius: 24px;
+    border: 1px solid transparent;
+    border-radius: 12px;
     background: #ffffff;
     font-size: 14px;
     color: #666666;
@@ -498,9 +500,9 @@ const signupStyles = `
   }
 
   .gender-btn.active {
-    border-color: #3d1111;
+    border-color: #6b0000;
     background: #faf5f5;
-    color: #3d1111;
+    color: #6b0000;
     font-weight: 600;
   }
 
@@ -518,7 +520,7 @@ const signupStyles = `
   .complete-profile-btn {
     width: 100%;
     padding: 16px 32px;
-    background: #1a1a1a;
+    background: #000000;
     color: #ffffff;
     border: none;
     border-radius: 32px;
