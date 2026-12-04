@@ -455,8 +455,6 @@ function ProfilePage() {
                     name="name"
                     autoComplete="name"
                     required
-                    pattern=".*\\S.*"
-                    title="Enter at least one non-space character."
                     value={name}
                     onChange={(event) => {
                       setName(event.currentTarget.value)
